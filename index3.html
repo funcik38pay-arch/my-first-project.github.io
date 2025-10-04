@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Торговая площадка</title>
+    <style>
+        /* Основные стили (светлая тема) */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            color: #333; /* Основной цвет текста */
+        }
+
+        .container {
+            width: 80%;
+            margin: 20px auto;
+            background-color: #fff;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1, h2 {
+            text-align: center;
+        }
+
+        /* Стили для модальных окон */
+        .modal {
+            display: none; /* Hidden by default */
+            position: fixed; /* Stay in place */
+            z-index: 1; /* Sit on top */
+            left: 0;
+            top: 0;
+            width: 100%; /* Full width */
+            height: 100%; /* Full height */
+            overflow: auto; /* Enable scroll if needed */
+            background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 60%;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        /* Стили для навигации */
+        nav {
+            background-color: #333;
+            overflow: hidden;
+        }
+
+        nav a {
+            float: left;
+            display: block;
+            color: white;
+            text-align: center;
+            padding: 14px 16px;
+            text-decoration: none;
+        }
+
+        nav a:hover {
+            background-color: #ddd;
+            color: black;
+        }
+
+        /* Стили для товаров */
+        .listing {
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin-bottom: 10px;
+            background-color: #f9f9f9;
+        }
+
+        .listing-title {
+            font-weight: bold;
+        }
+
+        /* Стили для кнопок */
+        .button {
+            background-color: #4CAF50;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .delete-listing {
+            background-color: #f44336;
+        }
+
+        /* Стили для выпадающего списка серверов */
+        .server-select-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .server-select-button {
+            background-color: #008CBA;
+            color: white;
+            padding: 10px 16px;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .server-dropdown {
+            position: absolute;
+            background-color: #f9f9f9;
+            min-width: 160px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 1;
+            display: none;
+        }
+
+        .server-dropdown a {
+            color: black;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+        }
+
+        .server-dropdown a:hover {
+            background-color: #ddd;
+        }
+
+        .show {
+            display: block;
+        }
+
+           /* Стили для фильтров */
+        .filter-buttons {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .filter-buttons button {
+            background-color: #ddd;
+            border: none;
+            color: black;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .filter-buttons button.active {
+            background-color: #4CAF50;
+            color: white;
+        }
+         /* Стили для поиска */
+        .search-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .search-bar {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            flex-grow: 1;
+            margin-right: 10px;
+        }
+.dark-theme #createListingModal input[type="text"],
+.dark-theme #createListingModal input[type="number"],
+.dark-theme #createListingModal textarea,
+.dark-theme #createListingModal select {
+    background-color: #333;  /* Более темный фон для инпутов */
+    color: #fff;        /* Белый текст */
+    border: 1px solid #555; /* Для видимости границ */
+}
+
+.dark-theme #createListingModal input[type="text"]::placeholder,
+.dark-theme #createListingModal input[type="number"]::placeholder,
+.dark-theme #createListingModal textarea::placeholder {
+    color: #aaa;        /* Более видимый цвет placeholder'а */
+}
+.dark-theme #createListingModal label {
+    color: #fff; /* Белый цвет для label в модальном окне  */
+}
+        .search-button {
+            background-color: #008CBA;
+            color: white;
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .create-listing-modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.4);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .create-listing-modal-content {
+            background-color: #fefefe;
+            margin: auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 600px;
+        }
+
+        .create-listing-modal label {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .create-listing-modal input[type=text],
+        .create-listing-modal input[type=number],
+        .create-listing-modal textarea,
+        .create-listing-modal select {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #000000;
+            box-sizing: border-box;
+        }
+
+        .create-listing-modal button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .create-listing-modal button:hover {
+            background-color: #45a049;
+        }
+        .publish-button {
+            background-color: #5cb85c; /* Зеленый цвет */
+            color: white;
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            display: block; /* Чтобы кнопка занимала всю доступную ширину */
+            margin: 10px auto; /* Расположение по центру */
+            text-align: center; /* Текст внутри кнопки по центру */
+            width: fit-content; /* Ширина кнопки в зависимости от содержимого */
+        }
+
+        .publish-button:hover {
+            background-color: #4cae4c; /* Более темный зеленый при наведении */
+        }
+
+        /* Стили для тёмной темы */
+        body.dark-theme {
+            background-color: #333;
+            color: #f4f4f4;
+        }
+
+        body.dark-theme .container {
+            background-color: #444;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+        }
+
+        body.dark-theme .listing {
+            background-color: #666;
+            border-color: #555;
+            color: #fff;
+        }
+
+        body.dark-theme .server-dropdown {
+            background-color: #666;
+        }
+
+        body.dark-theme .server-dropdown a {
+            color: #fff;
+        }
+
+        body.dark-theme .server-dropdown a:hover {
+            background-color: #555;
+        }
+
+        /* Кнопка переключения темы */
+        .theme-toggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #666;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .theme-toggle:hover {
+            background-color: #555;
+        }
+
+        /* Стили для темной темы (Модальное окно создания объявления) */
+        .dark-theme #createListingModal input[type="text"],
+        .dark-theme #createListingModal input[type="number"],
+        .dark-theme #createListingModal textarea,
+        .dark-theme #createListingModal select {
+            background-color: #333;  /* Более темный фон для инпутов */
+            color: #fff;        /* Белый текст */
+            border: 1px solid #555; /* Для видимости границ */
+        }
+
+        .dark-theme #createListingModal input[type="text"]::placeholder,
+        .dark-theme #createListingModal input[type="number"]::placeholder,
+        .dark-theme #createListingModal textarea::placeholder {
+            color: #aaa;        /* Более видимый цвет placeholder'а */
+        }
+        .dark-theme #createListingModal label {
+            color: #fff; /* Белый цвет для label в модальном окне  */
+        }
+    </style>
+</head>
+<body>
+
+    <button class="theme-toggle">Сменить тему</button>
+
+    <div class="container">
+        <nav>
+            <a href="#">Главная</a>
+            <a href="#">Личный кабинет</a>
+            <a href="#" id="login-link">Войти</a>
+            <a href="#" id="register-link">Регистрация</a>
+            <a href="#" id="create-listing-link">Создать объявление</a>
+        </nav>
+
+        <h1>Торговая площадка ABS RP</h1>
+
+        <div class="server-select-container">
+            <button class="server-select-button">Сервер: Platinum</button>
+            <div class="server-dropdown">
+                <a href="#" data-server="Platinum">Platinum</a>
+                <a href="#" data-server="Titanium">Titanium</a>
+                <a href="#" data-server="Chromium">Chromium</a>
+                <a href="#" data-server="Aurum">Aurum</a>
+                <a href="#" data-server="Lithium">Lithium</a>
+            </div>
+        </div>
+         <!-- Поиск товаров -->
+        <div class="search-container">
+            <input type="text" id="search-bar" class="search-bar" placeholder="Поиск по названию или категории...">
+            <button class="search-button" id="search-button">Поиск</button>
+        </div>
+         <!-- Фильтры по категориям -->
+        <div class="filter-buttons">
+        <button data-category="all" class="active">Все</button>
+        <button data-category="дом">Дома</button>
+        <button data-category="бизнес">Бизнесы</button>
+        <button data-category="транспорт">Транспорт</button>
+        <button data-category="номер телефона">Номера телефонов</button>
+        <button data-category="другое">Другое</button>
+        </div>
+
+        <div id="listings">
+
+        </div>
+
+       <!-- Модальные окна -->
+        <div id="login-modal" class="modal">
+            <div class="modal-content">
+                <span class="close">×</span>
+                <h2>Вход</h2>
+                <p>Форма для входа...</p>
+            </div>
+        </div>
+
+        <div id="register-modal" class="modal">
+            <div class="modal-content">
+                <span class="close">×</span>
+                <h2>Регистрация</h2>
+                <p>Форма для регистрации...</p>
+            </div>
+        </div>
+
+        <!-- Модальное окно для создания объявления -->
+        <div id="create-listing-modal" class="create-listing-modal">
+        <div class="create-listing-modal-content">
+                <span class="close">×</span>
+                <h2>Создать объявление</h2>
+                <form id="create-listing-form">
+                    <label for="category">Категория:</label>
+                    <select id="category" name="category">
+                        <option value="дом">Дом</option>
+                        <option value="бизнес">Бизнес</option>
+                        <option value="транспорт">Транспорт</option>
+                        <option value="номер телефона">Номер телефона</option>
+                        <option value="другое">Другое</option>
+                    </select>
+
+                     <!--  Дополнительные поля для категорий -->
+                    <div id="category-fields">
+                    </div>
+
+                        <!-- Общие поля для всех категорий -->
+                    <label for="title">Название товара:</label>
+                    <input type="text" id="title" name="title" required>
+
+                    <label for="description">Описание товара:</label>
+                    <textarea id="description" name="description"></textarea>
+
+                    <button type="button" id="publish-button" class="publish-button">Опубликовать</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+
+            const loginModal = document.getElementById('login-modal');
+            const registerModal = document.getElementById('register-modal');
+            const createListingModal = document.getElementById('create-listing-modal');
+            const loginLink = document.getElementById('login-link');
+            const registerLink = document.getElementById('register-link');
+            const createListingLink = document.getElementById('create-listing-link');
+            const listingsDiv = document.getElementById('listings');
+            const serverSelectButton = document.querySelector('.server-select-button');
+            const serverDropdown = document.querySelector('.server-dropdown');
+            const serverLinks = document.querySelectorAll('.server-dropdown a');
+            const categorySelect = document.getElementById('category');
+            const categoryFields = document.getElementById('category-fields');
+            const searchBar = document.getElementById('search-bar');
+            const searchButton = document.getElementById('search-button');
+            const filterButtons = document.querySelectorAll('.filter-buttons button');
+            const publishButton = document.getElementById('publish-button');
+            const themeToggle = document.querySelector('.theme-toggle');
+            const body = document.body;
+
+          let currentServer = 'Platinum'; // Сервер по умолчанию
+
+          // Данные о товарах (пример)
+            const listingsData = {
+                 'Platinum': [
+
+                    { title: 'Дом у пляжа', category: 'дом', description: 'Просторный дом с видом на океан.', price: '1500000', seller: 'Default', date: '04.10.2025' },
+                    { title: 'Бизнес "Burger King"', category: 'бизнес', description: 'Прибыльный бизнес в центре города.', price: '800000', seller: 'Default', date: '04.10.2025' },
+                    { title: 'Вайнтрагер', category: 'транспорт', description: 'Спортивный и элегантный.', price: '55000', seller: 'Default', date: '04.10.2025' },
+                    { title: 'Номер телефона 555-1234', category: 'номер телефона', description: 'Красивый номер', price: '50000', seller: 'Default', date: '04.10.2025' },
+                     { title: 'Акции', category: 'другое', description: 'Акции Tesla', price: '55000', seller: 'Default', date: '04.10.2025' },
+                ],
+                'Titanium': [
+                    { title: 'Квартира в центре', category: 'дом', description: 'Уютная квартира для молодой семьи', price: '900000', seller: 'Default', date: '04.10.2025' },
+                    { title: 'АЗС', category: 'бизнес', description: 'Хорошая АЗС', price: '700000', seller: 'Default', date: '04.10.2025' },
+                    { title: 'Гелик', category: 'транспорт', description: 'Зверь машина', price: '60000', seller: 'Default', date: '04.10.2025' },
+                    { title: 'Номер телефона 555-5555', category: 'номер телефона', description: 'Легко запоминаемый номер', price: '70000', seller: 'Default', date: '04.10.2025' },
+                    { title: 'Биткоин', category: 'другое', description: 'Крипта', price: '55000', seller: 'Default', date: '04.10.2025' },
+                ],
+                'Chromium': [
+                    { title: 'Особняк с бассейном', category: 'дом', description: 'Большой особняк', price: '2500000', seller: 'Default', date: '04.10.2025' },
+                    { title: 'Автосалон', category: 'бизнес', description: 'Прибыльный бизнес в центре города.', price: '1800000', seller: 'Default', date: '04.10.2025' },
+                    { title: 'Мотоцикл BMW', category: 'транспорт', description: 'Быстрый и мощный мотоцикл.', price: '25000', seller: 'Default', date: '04.10.2025' },
+                    { title: 'Номер телефона 555-0000', category: 'номер телефона', description: 'Легко запоминаемый номер', price: '70000', seller: 'Default', date: '04.10.2025' },
+                    { title: 'Акции Google', category: 'другое', description: 'Акции Tesla', price: '55000', seller: 'Default', date: '04.10.2025' },
+                ],
+                'Aurum': [
+                    { title: 'Дом в деревне', category: 'дом', description: 'Дом в деревне.', price: '500000', seller: 'Default', date: '04.10.2025' },
+                    { title: 'Шаурмечная', category: 'бизнес', description: 'Быстрая шаурмечная', price: '300000', seller: 'Default', date: '04.10.2025' },
+                    { title: 'Велик', category: 'транспорт', description: 'По городу гонять', price: '5000', seller: 'Default', date: '04.10.2025' },
+                     { title: 'Номер телефона 555-9999', category: 'номер телефона', description: 'Классный номер', price: '90000', seller: 'Default', date: '04.10.2025' },
+                    { title: 'Земля', category: 'другое', description: 'Вокруг города', price: '99999', seller: 'Default', date: '04.10.2025' },
+                ],
+                 'Lithium': [
+                    { title: 'Пентхаус', category: 'дом', description: 'Шикарный пентхаус с панорамными видами.', price: '3000000', seller: 'Default', date: '04.10.2025' },
+                    { title: 'Кинотеатр', category: 'бизнес', description: 'Популярный кинотеатр с несколькими залами.', price: '2000000', seller: 'Default', date: '04.10.2025' },
+                    { title: 'Вертолет', category: 'транспорт', description: 'Личный вертолет для быстрых перемещений.', price: '500000', seller: 'Default', date: '04.10.2025' },
+                    { title: 'Номер телефона 555-2025', category: 'номер телефона', description: 'Дата создания сервера', price: '2025', seller: 'Default', date: '04.10.2025' },
+                    { title: 'Золото', category: 'другое', description: 'Слиток', price: '1000000', seller: 'Default', date: '04.10.2025' },
+                ]
+            };
+
+            // отображение объявлений
+            function displayListings(server, categoryFilter = 'all', searchTerm = '') {
+                listingsDiv.innerHTML = '';
+                let filteredListings = listingsData[server];
+
+                // фильтрация по категории
+                if (categoryFilter !== 'all') {
+                    filteredListings = filteredListings.filter(listing => listing.category === categoryFilter);
+                }
+
+                // поиск
+                if (searchTerm) {
+                    searchTerm = searchTerm.toLowerCase();
+                    filteredListings = filteredListings.filter(listing =>
+                        listing.title.toLowerCase().includes(searchTerm) || listing.category.toLowerCase().includes(searchTerm)
+                    );
+                }
+
+                // отображение объявлений
+                filteredListings.forEach((listing, index) => {
+                    const listingDiv = document.createElement('div');
+                    listingDiv.classList.add('listing');
+                    listingDiv.innerHTML = `
+                        <div class="listing-title">${listing.title}</div>
+                        <div>Категория: ${listing.category}</div>
+                        <div>Описание: ${listing.description}</div>
+                        <div>Цена: ${listing.price}</div>
+                        <div>Продавец: ${listing.seller}</div>
+                        <div>Дата: ${listing.date}</div>
+
+                        <button class="button delete-listing" data-index="${index}">Удалить</button>
+                    `;
+                    listingsDiv.appendChild(listingDiv);
+                });
+
+                 //  Обработчики удаления объявлений
+                const deleteButtons = document.querySelectorAll('.delete-listing');
+                deleteButtons.forEach(button => {
+                    button.addEventListener('click', function() {
+                        const index = parseInt(this.dataset.index);
+                        deleteListing(server, index);
+                    });
+                });
+            }
+
+            //  Удаление объявления
+            function deleteListing(server, index) {
+                listingsData[server].splice(index, 1);
+                displayListings(server, currentCategoryFilter, currentSearchTerm);
+            }
+
+              // Обработчики открытия модальных окон
+            loginLink.addEventListener('click', function(event) {
+                event.preventDefault();
+                loginModal.style.display = 'flex';
+            });
+
+            registerLink.addEventListener('click', function(event) {
+                event.preventDefault();
+                registerModal.style.display = 'flex';
+            });
+
+            createListingLink.addEventListener('click', function(event) {
+                event.preventDefault();
+                createListingModal.style.display = 'flex';
+            });
+
+                   // Закрытие модальных окон при клике вне окна
+              window.addEventListener('click', function(event) {
+                if (event.target == loginModal) {
+                    loginModal.style.display = 'none';
+                }
+                if (event.target == registerModal) {
+                    registerModal.style.display = 'none';
+                }
+                  if (event.target === createListingModal) {
+                    createListingModal.style.display = 'none';
+                }
+                           if (serverDropdown.classList.contains('show') && event.target !== serverSelectButton && !serverDropdown.contains(event.target)) {
+                serverDropdown.classList.remove('show');
+            }
+            });
+
+            //  Фильтры по категориям
+                let currentCategoryFilter = 'all';
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    currentCategoryFilter = this.dataset.category;
+                         // Убираем класс 'active' у всех кнопок
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    // Добавляем класс 'active' только к нажатой кнопке
+                    this.classList.add('active');
+                    displayListings(currentServer, currentCategoryFilter, currentSearchTerm);
+                });
+            });
+                       let currentSearchTerm = '';
+
+            //Поиск
+                     searchButton.addEventListener('click', function() {
+            currentSearchTerm = searchBar.value;
+            displayListings(currentServer, currentCategoryFilter, currentSearchTerm);
+        });
+
+        searchBar.addEventListener('keyup', function(event) {
+            if (event.key === 'Enter') {
+                currentSearchTerm = searchBar.value;
+                displayListings(currentServer, currentCategoryFilter, currentSearchTerm);
+            }
+        });
+
+
+               // Выбор сервера
+            serverSelectButton.addEventListener('click', function() {
+                serverDropdown.classList.toggle('show');
+            });
+
+            serverLinks.forEach(link => {
+                link.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    currentServer = this.dataset.server;
+                    serverSelectButton.textContent = 'Сервер: ' + currentServer;
+                    serverDropdown.classList.remove('show');
+                    displayListings(currentServer, currentCategoryFilter, currentSearchTerm);
+                });
+            });
+
+            // Динамическое изменение формы создания объявления
+            categorySelect.addEventListener('change', function() {
+                const selectedCategory = this.value;
+                categoryFields.innerHTML = '';
+
+                switch (selectedCategory) {
+                    case 'дом':
+                        categoryFields.innerHTML = `
+                            <label for="houseNumber">Номер дома:</label>
+                            <input type="text" id="houseNumber" name="houseNumber">
+                            <label for="houseClass">Класс дома (1-7):</label>
+                            <input type="number" id="houseClass" name="houseClass" min="1" max="7">
+                            <label for="housePrice">Цена дома:</label>
+                            <input type="text" id="housePrice" name="housePrice">
+                            <label for="housePhone">Номер телефона в игре:</label>
+                            <input type="text" id="housePhone" name="housePhone">
+                            <label for="houseDescription">Описание дома:</label>
+                            <textarea id="houseDescription" name="houseDescription"></textarea>
+                        `;
+                        break;
+                    case 'бизнес':
+                        categoryFields.innerHTML = `
+                            <label for="businessNumber">Номер бизнеса:</label>
+                            <input type="text" id="businessNumber" name="businessNumber">
+                            <label for="businessPhone">Номер телефона в игре:</label>
+                            <input type="text" id="businessPhone" name="businessPhone">
+                            <label for="businessDescription">Описание бизнеса:</label>
+                            <textarea id="businessDescription" name="businessDescription"></textarea>
+                        `;
+                        break;
+                    case 'транспорт':
+                        categoryFields.innerHTML = `
+                            <label for="vehicleModel">Модель транспорта:</label>
+                            <input type="text" id="vehicleModel" name="vehicleModel">
+                            <label for="vehiclePrice">Цена транспорта:</label>
+                            <input type="text" id="vehiclePrice" name="vehiclePrice">
+                            <label for="vehiclePhone">Номер телефона в игре:</label>
+                            <input type="text" id="vehiclePhone" name="vehiclePhone">
+                            <label for="vehicleDescription">Описание транспорта:</label>
+                            <textarea id="vehicleDescription" name="vehicleDescription"></textarea>
+                        `;
+                        break;
+                    case 'номер телефона':
+                        categoryFields.innerHTML = `
+                            <label for="phoneNumberFormat">Формат:</label>
+                            <input type="text" id="phoneNumberFormat" name="phoneNumberFormat">
+                            <label for="phoneNumber">Номер телефона:</label>
+                            <input type="text" id="phoneNumber" name="phoneNumber">
+                        `;
+                        break;
+                    case 'другое':
+                        categoryFields.innerHTML = `
+                            <label for="otherPrice">Цена товара:</label>
+                            <input type="text" id="otherPrice" name="otherPrice">
+                            <label for="otherDescription">Описание товара:</label>
+                            <textarea id="otherDescription" name="otherDescription"></textarea>
+                            <label for="otherPhone">Номер телефона в игре:</label>
+                            <input type="text" id="otherPhone" name="otherPhone">
+                        `;
+                        break;
+                }
+            });
+
+   //  Обработчик для кнопки "Опубликовать"
+publishButton.addEventListener('click', function() {
+    const title = document.getElementById('title').value;
+    const description = document.getElementById('description').value;
+    const category = document.getElementById('category').value;
+
+    let price = ''; // цена
+        switch (category) {  // проверка для заполнения других полей
+            case 'дом':
+                price = document.getElementById('housePrice').value;
+                break;
+            case 'бизнес':
+                break;
+            case 'транспорт':
+                price = document.getElementById('vehiclePrice').value;
+                break;
+            case 'номер телефона':
+                break;
+            case 'другое':
+                price = document.getElementById('otherPrice').value;
+                break;
+        }
+
+
+    if (title && description) {
+        const newListing = {
+            title: title,
+            category: category,
+            description: description,
+            price: price,
+            seller: 'Default',
+            date: new Date().toLocaleDateString() // Текущая дата
+
+
+        };
+
+        listingsData[currentServer].push(newListing); // добавление
+        displayListings(currentServer, currentCategoryFilter, currentSearchTerm); // Обновление списка
+        createListingModal.style.display = 'none'; // Закрытие модального окна
+    } else {
+        alert('Заполните все поля!'); //  Обработка ошибки
+    }
+});
+
+            // Переключение темы
+            themeToggle.addEventListener('click', function() {
+                body.classList.toggle('dark-theme');
+               // Сохранение темы в localStorage
+                  if (body.classList.contains('dark-theme')) {
+                    saveTheme('dark-theme');
+                 } else {
+                     saveTheme('');
+                    }
+            });
+
+            // Сохранение темы в localStorage
+            function saveTheme(theme) {
+                localStorage.setItem('theme', theme);
+            }
+
+            // Получение темы из localStorage
+            function getTheme() {
+                return localStorage.getItem('theme');
+            }
+
+            // Применение сохраненной темы при загрузке страницы
+            const savedTheme = getTheme();
+            if (savedTheme) {
+                body.classList.add(savedTheme);
+            }
+
+            // Первоначальная загрузка объявлений для сервера по умолчанию
+            displayListings(currentServer);
+        });
+    </script>
+</body>
+</html>
